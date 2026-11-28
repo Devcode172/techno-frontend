@@ -1,0 +1,336 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Lenis from 'lenis'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Download, FolderUp, Server, SlidersHorizontal } from 'lucide-react'
+import { Preloader } from './components/Preloader'
+import { CustomCursor } from './components/CustomCursor'
+import { PageTransitionCurtain } from './components/PageTransitionCurtain'
+import { HeroTelemetry } from './components/HeroTelemetry'
+import { DemandForecastChart } from './components/DemandForecastChart'
+import { TripRiskMatrix } from './components/TripRiskMatrix'
+import { SheddingPlanGrid } from './components/SheddingPlanGrid'
+import { FolderIngestModal } from './components/FolderIngestModal'
+import { BackendContractModal } from './components/BackendContractModal'
+import { MagneticButton } from './components/MagneticButton'
+import {
+  checkBackendHealth,
+  generateSimulatedInference,
+  runInferenceByPath,
+  runModelInference,
+} from './services/api'
+import {
+  buildSubmissionACsv,
+  buildSubmissionBCsv,
+  buildSubmissionCCsv,
+  downloadCsv,
+  evaluateStationDayReplay,
+} from './utils/replayEngine'
+import type { InferenceResponse } from './types/feeder'
+
+gsap.registerPlugin(ScrollTrigger)
+
+export function App() {
+  const [cutoff, setCutoff] = useState(0.42)
+  const [data, setData] = useState<InferenceResponse>(() => generateSimulatedInference(0.42))
+  const [selectedStation, setSelectedStation] = useState<string>(() => data.stations[0])
+  const [selectedWindow, setSelectedWindow] = useState<number>(() => data.windows[0].window_id)
+  const [shedOverrides, setShedOverrides] = useState<Record<string, 0 | 1>>({})
+  const [curtainActive, setCurtainActive] = useState(false)
+  const [curtainLabel, setCurtainLabel] = useState('DISPATCHING TELEMETRY')
+  const [ingestOpen, setIngestOpen] = useState(false)
+  const [contractOpen, setContractOpen] = useState(false)
+  const [backendOnline, setBackendOnline] = useState(false)
+  const [preloaderDone, setPreloaderDone] = useState(false)
+
+  const consoleRef = useRef<HTMLElement>(null)
+
+  // Smooth scrolling via Lenis + GSAP ScrollTrigger sync
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    })
+
+    lenis.on('scroll', ScrollTrigger.update)
+    const tick = (time: number) => lenis.raf(time * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+
+    return () => {
+      gsap.ticker.remove(tick)
+      lenis.destroy()
+    }
+  }, [])
+
+  // Check backend health once on mount
+  useEffect(() => {
+    checkBackendHealth().then((res) => setBackendOnline(res.ok))
+  }, [])
+
+  // Scroll-triggered section reveals inside control room
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('.reveal-panel').forEach((el) => {
+        gsap.from(el, {
+          y: 36,
+          opacity: 0,
+          duration: 0.85,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 86%',
+            once: true,
+          },
+        })
+      })
+    })
+    return () => ctx.revert()
+  }, [])
+
+  const triggerTransition = async (label: string, action: () => Promise<void>) => {
+    setCurtainLabel(label)
+    setCurtainActive(true)
+    await new Promise((r) => setTimeout(r, 480))
+    await action()
+    setTimeout(() => setCurtainActive(false), 260)
+  }
+
+  const handleRunFiles = async (files: File[]) => {
+    setIngestOpen(false)
+    await triggerTransition('EXECUTING ML INFERENCE', async () => {
+      const res = await runModelInference(files, cutoff)
+      setData(res)
+      setSelectedStation(res.stations[0])
+      setSelectedWindow(res.windows[0].window_id)
+      setShedOverrides({})
+    })
+  }
+
+  const handleRunPath = async (folderPath: string) => {
+    setIngestOpen(false)
+    await triggerTransition('READING TEST DIRECTORY', async () => {
+      const res = await runInferenceByPath(folderPath, cutoff)
+      setData(res)
+      setSelectedStation(res.stations[0])
+      setSelectedWindow(res.windows[0].window_id)
+      setShedOverrides({})
+    })
+  }
+
+  // Apply any manual shed overrides on top of model output
+  const effectiveTaskB = useMemo(() => {
+    if (Object.keys(shedOverrides).length === 0) return data.task_b
+    return data.task_b.map((r) => (r.row_id in shedOverrides ? { ...r, shed: shedOverrides[r.row_id] } : r))
+  }, [data.task_b, shedOverrides])
+
+  const stationFeeders = useMemo(
+    () => data.feeders.filter((f) => f.grid_station === selectedStation),
+    [data.feeders, selectedStation],
+  )
+
+  const activeWindowMeta = useMemo(
+    () => data.windows.find((w) => w.window_id === selectedWindow) ?? data.windows[0],
+    [data.windows, selectedWindow],
+  )
+
+  const stationTaskA = useMemo(
+    () => data.task_a.filter((r) => r.grid_station === selectedStation && r.window_id === selectedWindow),
+    [data.task_a, selectedStation, selectedWindow],
+  )
+
+  const stationTaskB = useMemo(
+    () => effectiveTaskB.filter((r) => r.grid_station === selectedStation && r.window_id === selectedWindow),
+    [effectiveTaskB, selectedStation, selectedWindow],
+  )
+
+  const stationSupply = useMemo(
+    () => data.station_supply.filter((s) => s.grid_station === selectedStation && s.window_id === selectedWindow),
+    [data.station_supply, selectedStation, selectedWindow],
+  )
+
+  const replaySummary = useMemo(
+    () => evaluateStationDayReplay(stationFeeders, stationTaskB, stationSupply),
+    [stationFeeders, stationTaskB, stationSupply],
+  )
+
+  const handleToggleShed = (rowId: string) => {
+    const current = effectiveTaskB.find((r) => r.row_id === rowId)
+    if (!current) return
+    setShedOverrides((prev) => ({
+      ...prev,
+      [rowId]: current.shed === 1 ? 0 : 1,
+    }))
+  }
+
+  const handlePreloaderComplete = useCallback(() => setPreloaderDone(true), [])
+
+  return (
+    <div className="relative min-h-screen bg-[#07080A] bg-telemetry-grid text-[#F4F3EE]">
+      {!preloaderDone && <Preloader onComplete={handlePreloaderComplete} />}
+      <div className="noise-overlay" />
+      <CustomCursor />
+      <PageTransitionCurtain active={curtainActive} label={curtainLabel} />
+
+      {/* Top Sticky Control Header */}
+      <header className="fixed top-0 inset-x-0 z-50 h-16 px-5 md:px-10 bg-[#07080A]/80 backdrop-blur-xl border-b border-[#F4F3EE]/10 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-2.5 h-2.5 rounded-sm bg-[#E8FF3B] rotate-45" />
+          <span className="font-display font-bold tracking-tight text-sm md:text-base uppercase">
+            FEEDER-24 <span className="text-[#8B8F99] font-normal hidden sm:inline">// LDC CONTROL</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setContractOpen(true)}
+            data-cursor="API"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#14171D] border border-[#F4F3EE]/12 font-mono-tech text-[11px] text-[#8B8F99] hover:text-[#F4F3EE] cursor-pointer"
+          >
+            <Server className={`w-3.5 h-3.5 ${backendOnline ? 'text-[#10B981]' : 'text-[#E8FF3B]'}`} />
+            <span className="hidden sm:inline">{backendOnline ? 'API: LIVE' : 'API SPEC'}</span>
+          </button>
+
+          <MagneticButton
+            onClick={() => setIngestOpen(true)}
+            cursorLabel="TEST"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E8FF3B] text-[#07080A] font-mono-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+          >
+            <FolderUp className="w-3.5 h-3.5" />
+            <span>Load Test Folder</span>
+          </MagneticButton>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <HeroTelemetry
+        metrics={data.metrics}
+        mode={backendOnline ? 'live-backend' : data.mode}
+        onOpenIngest={() => setIngestOpen(true)}
+        onJumpToConsole={() => consoleRef.current?.scrollIntoView({ behavior: 'smooth' })}
+      />
+
+      {/* Main Control Room Workspace */}
+      <main ref={consoleRef} className="px-5 md:px-10 py-14 max-w-[1440px] mx-auto space-y-10">
+        {/* Station, Window & Export Toolbar */}
+        <section className="reveal-panel rounded-2xl bg-[#0E1014] border border-[#F4F3EE]/15 p-5 flex flex-wrap items-center justify-between gap-5">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2 font-mono-tech text-xs text-[#E8FF3B] uppercase">
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>DISPATCH SCOPE</span>
+            </div>
+
+            {/* Grid Station Selector */}
+            <div className="flex flex-wrap gap-1.5">
+              {data.stations.map((st) => (
+                <button
+                  key={st}
+                  onClick={() => setSelectedStation(st)}
+                  data-cursor="STATION"
+                  className={`px-3.5 py-1.5 rounded-full font-mono-tech text-xs transition-colors cursor-pointer ${
+                    selectedStation === st
+                      ? 'bg-[#00F0FF] text-[#07080A] font-bold'
+                      : 'bg-[#14171D] text-[#8B8F99] hover:text-[#F4F3EE]'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+
+            {/* Target Window / Day Selector */}
+            <select
+              value={selectedWindow}
+              onChange={(e) => setSelectedWindow(Number(e.target.value))}
+              className="px-3.5 py-1.5 rounded-full bg-[#14171D] border border-[#F4F3EE]/15 font-mono-tech text-xs text-[#F4F3EE] focus:outline-none cursor-pointer"
+            >
+              {data.windows.map((w) => (
+                <option key={w.window_id} value={w.window_id}>
+                  Window #{w.window_id} — {w.target_date} {w.is_holiday ? '(Holiday)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* 3 Required Submission CSV Downloads */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => downloadCsv('submission_a.csv', buildSubmissionACsv(data.task_a, cutoff))}
+              data-cursor="CSV"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#14171D] border border-[#F4F3EE]/15 hover:border-[#FF3B30]/60 font-mono-tech text-xs cursor-pointer transition-colors"
+            >
+              <Download className="w-3.5 h-3.5 text-[#FF3B30]" />
+              submission_a.csv
+            </button>
+            <button
+              onClick={() => downloadCsv('submission_b.csv', buildSubmissionBCsv(effectiveTaskB))}
+              data-cursor="CSV"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#14171D] border border-[#F4F3EE]/15 hover:border-[#00F0FF]/60 font-mono-tech text-xs cursor-pointer transition-colors"
+            >
+              <Download className="w-3.5 h-3.5 text-[#00F0FF]" />
+              submission_b.csv
+            </button>
+            <button
+              onClick={() => downloadCsv('submission_c.csv', buildSubmissionCCsv(effectiveTaskB))}
+              data-cursor="CSV"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E8FF3B] text-[#07080A] font-mono-tech text-xs font-bold hover:bg-[#f2ff75] cursor-pointer transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              submission_c.csv
+            </button>
+          </div>
+        </section>
+
+        {/* Task B: Demand Forecast & Capacity Envelope */}
+        <section className="reveal-panel">
+          <DemandForecastChart
+            hourly={replaySummary.hourly}
+            supply={stationSupply}
+            station={selectedStation}
+            targetDate={activeWindowMeta.target_date}
+          />
+        </section>
+
+        {/* Task C: 24-Hour Shedding Plan & Replay Rules */}
+        <section className="reveal-panel">
+          <SheddingPlanGrid
+            feeders={stationFeeders}
+            rows={stationTaskB}
+            replay={replaySummary}
+            hasManualEdits={Object.keys(shedOverrides).length > 0}
+            onToggleShed={handleToggleShed}
+            onResetEdits={() => setShedOverrides({})}
+          />
+        </section>
+
+        {/* Task A: 6-Hour Block Trip Risk Matrix */}
+        <section className="reveal-panel">
+          <TripRiskMatrix
+            feeders={stationFeeders}
+            rows={stationTaskA}
+            cutoff={cutoff}
+            onCutoffChange={setCutoff}
+          />
+        </section>
+      </main>
+
+      <footer className="border-t border-[#F4F3EE]/10 px-5 md:px-10 py-8 font-mono-tech text-xs text-[#8B8F99] flex flex-wrap items-center justify-between gap-4">
+        <span>FEEDER-24 // LAHORE DISTRIBUTION COMPANY (LDC) DISPATCH MVP</span>
+        <span>RUN ID: {data.run_id} · ALL TIMES PKT (UTC+5)</span>
+      </footer>
+
+      <FolderIngestModal
+        open={ingestOpen}
+        cutoff={cutoff}
+        onCutoffChange={setCutoff}
+        onClose={() => setIngestOpen(false)}
+        onRunFiles={handleRunFiles}
+        onRunPath={handleRunPath}
+      />
+
+      <BackendContractModal open={contractOpen} onClose={() => setContractOpen(false)} />
+    </div>
+  )
+}
+
+export default App

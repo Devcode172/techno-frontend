@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #07080a;
+    --bg-surface: #0e1014;
+    --bg-elevated: #14171d;
+    --border-hairline: rgba(244, 243, 238, 0.1);
+    --text-ivory: #f4f3ee;
+    --text-muted: #8b8f99;
+    --accent-volt: #e8ff3b;
+    --accent-cyan: #00f0ff;
+    --accent-crimson: #ff3b30;
+    --accent-emerald: #10b981;
+  }
+
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--text-ivory);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    scroll-behavior: auto;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--bg-obsidian);
+  }
+}
+
+.font-display {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Subtle architectural grid background */
+.bg-telemetry-grid {
+  background-image:
+    linear-gradient(to right, rgba(244, 243, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 243, 238, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Subtle film grain */
+.noise-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #07080a;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(244, 243, 238, 0.2);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-volt);
+}
+
+/* Kinetic mask reveal utility */
+.char-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+}

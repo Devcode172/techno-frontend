@@ -26,16 +26,7 @@ export function SheddingPlanGrid({
   return (
     <div className="rounded-2xl bg-[#0E1014] border border-[#F4F3EE]/12 p-5 md:p-6 space-y-6">
       {/* Header & Cost Summary */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#E8FF3B]">
-            SHEDDING DISPATCH // 24-HOUR SHEDDING PLAN &amp; REPLAY AUDIT
-          </div>
-          <h3 className="font-display text-xl md:text-2xl font-bold uppercase">
-            Feeder Dispatch Matrix (Click Cell to Simulate Override)
-          </h3>
-        </div>
-
+      <div className="flex flex-wrap items-center justify-end gap-4">
         <div className="flex flex-wrap items-center gap-3">
           {hasManualEdits && (
             <button

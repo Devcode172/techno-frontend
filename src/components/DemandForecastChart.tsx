@@ -57,24 +57,15 @@ export function DemandForecastChart({ hourly, supply, station, targetDate }: Dem
     <div className="rounded-2xl bg-[#0E1014] border border-[#F4F3EE]/12 p-5 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
-          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#00F0FF]">
-            DEMAND FORECAST // HOURLY DEMAND VS. STATION CAPACITY
-          </div>
           <h3 className="font-display text-xl md:text-2xl font-bold uppercase">
             {station} — {targetDate}
           </h3>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 font-mono-tech text-[11px]">
-          <span className="flex items-center gap-2 text-[#00F0FF]">
-            <span className="w-4 h-0.5 border-t-2 border-dashed border-[#00F0FF]" /> AVAILABLE MW
-          </span>
-          <span className="flex items-center gap-2 text-[#8B8F99]">
-            <span className="w-4 h-0.5 bg-[#8B8F99]" /> UNSHED DEMAND
-          </span>
-          <span className="flex items-center gap-2 text-[#E8FF3B]">
-            <span className="w-4 h-0.5 bg-[#E8FF3B]" /> SERVED + PICKUP
-          </span>
+          <span className="text-[#00F0FF]">AVAILABLE MW</span>
+          <span className="text-[#8B8F99]">UNSHED DEMAND</span>
+          <span className="text-[#E8FF3B]">SERVED + PICKUP</span>
         </div>
       </div>
 

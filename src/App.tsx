@@ -237,77 +237,89 @@ export function App() {
 
       {/* Main Control Room Workspace */}
       <main ref={consoleRef} className="px-5 md:px-10 py-14 max-w-[1440px] mx-auto space-y-10">
-        {/* Station, Window & Export Toolbar */}
-        <section className="reveal-panel rounded-2xl bg-[#0E1014] border border-[#F4F3EE]/15 p-5 flex flex-wrap items-center justify-between gap-5">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2 font-mono-tech text-xs text-[#E8FF3B] uppercase">
-              <SlidersHorizontal className="w-4 h-4" />
-              <span>DISPATCH SCOPE</span>
-            </div>
+        {/* Station, Window & Export Control Deck */}
+        <section className="reveal-panel relative overflow-hidden rounded-3xl bg-[#0E1014]/90 border border-[#F4F3EE]/10 p-6 md:p-7 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+          {/* Subtle top accent gradient line */}
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#E8FF3B]/60 to-transparent" />
 
-            {/* Grid Station Selector */}
-            <div className="flex flex-wrap gap-1.5">
-              {data.stations.map((st) => (
-                <button
-                  key={st}
-                  onClick={() => setSelectedStation(st)}
-                  data-cursor="STATION"
-                  className={`px-3.5 py-1.5 rounded-full font-mono-tech text-xs transition-colors cursor-pointer ${
-                    selectedStation === st
-                      ? 'bg-[#00F0FF] text-[#07080A] font-bold'
-                      : 'bg-[#14171D] text-[#8B8F99] hover:text-[#F4F3EE]'
-                  }`}
+          <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
+            {/* Left side: Station and Window Selector */}
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Station Pills */}
+              <div className="flex flex-wrap items-center p-1.5 rounded-2xl bg-[#07080A]/80 border border-[#F4F3EE]/10">
+                {data.stations.map((st) => (
+                  <button
+                    key={st}
+                    onClick={() => setSelectedStation(st)}
+                    data-cursor="STATION"
+                    className={`relative px-4 py-2 rounded-xl font-mono-tech text-xs tracking-wider uppercase transition-all duration-300 cursor-pointer ${
+                      selectedStation === st
+                        ? 'bg-[#E8FF3B] text-[#07080A] font-bold shadow-[0_0_20px_rgba(232,255,59,0.35)]'
+                        : 'text-[#8B8F99] hover:text-[#F4F3EE] hover:bg-[#14171D]'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+
+              {/* Target Window Selector */}
+              <div className="relative">
+                <select
+                  value={selectedWindow}
+                  onChange={(e) => setSelectedWindow(Number(e.target.value))}
+                  data-cursor="WINDOW"
+                  className="appearance-none px-5 py-2.5 pr-10 rounded-2xl bg-[#07080A]/80 border border-[#F4F3EE]/10 hover:border-[#00F0FF]/50 font-mono-tech text-xs tracking-wider text-[#F4F3EE] focus:outline-none cursor-pointer transition-colors"
                 >
-                  {st}
-                </button>
-              ))}
+                  {data.windows.map((w) => (
+                    <option key={w.window_id} value={w.window_id} className="bg-[#0E1014] text-[#F4F3EE]">
+                      Window #{w.window_id} — {w.target_date} {w.is_holiday ? '(Holiday)' : ''}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-[#8B8F99]">
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                </div>
+              </div>
             </div>
 
-            {/* Target Window / Day Selector */}
-            <select
-              value={selectedWindow}
-              onChange={(e) => setSelectedWindow(Number(e.target.value))}
-              className="px-3.5 py-1.5 rounded-full bg-[#14171D] border border-[#F4F3EE]/15 font-mono-tech text-xs text-[#F4F3EE] focus:outline-none cursor-pointer"
-            >
-              {data.windows.map((w) => (
-                <option key={w.window_id} value={w.window_id}>
-                  Window #{w.window_id} — {w.target_date} {w.is_holiday ? '(Holiday)' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
+            {/* Right side: Submission CSV Exports */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 xl:border-l xl:border-[#F4F3EE]/10 xl:pl-6">
+              <button
+                onClick={() => downloadCsv('submission_a.csv', buildSubmissionACsv(data.task_a, cutoff))}
+                data-cursor="CSV"
+                className="group flex items-center justify-between sm:justify-start gap-2.5 px-4 py-2.5 rounded-xl bg-[#07080A]/80 border border-[#F4F3EE]/10 hover:border-[#FF3B30]/60 font-mono-tech text-xs text-[#F4F3EE] hover:text-white transition-all cursor-pointer shadow-sm"
+              >
+                <span>submission_a.csv</span>
+                <Download className="w-3.5 h-3.5 text-[#FF3B30] transition-transform group-hover:translate-y-0.5" />
+              </button>
 
-          {/* 3 Required Submission CSV Downloads */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => downloadCsv('submission_a.csv', buildSubmissionACsv(data.task_a, cutoff))}
-              data-cursor="CSV"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#14171D] border border-[#F4F3EE]/15 hover:border-[#FF3B30]/60 font-mono-tech text-xs cursor-pointer transition-colors"
-            >
-              <Download className="w-3.5 h-3.5 text-[#FF3B30]" />
-              submission_a.csv
-            </button>
-            <button
-              onClick={() => downloadCsv('submission_b.csv', buildSubmissionBCsv(effectiveTaskB))}
-              data-cursor="CSV"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#14171D] border border-[#F4F3EE]/15 hover:border-[#00F0FF]/60 font-mono-tech text-xs cursor-pointer transition-colors"
-            >
-              <Download className="w-3.5 h-3.5 text-[#00F0FF]" />
-              submission_b.csv
-            </button>
-            <button
-              onClick={() => downloadCsv('submission_c.csv', buildSubmissionCCsv(effectiveTaskB))}
-              data-cursor="CSV"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E8FF3B] text-[#07080A] font-mono-tech text-xs font-bold hover:bg-[#f2ff75] cursor-pointer transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" />
-              submission_c.csv
-            </button>
+              <button
+                onClick={() => downloadCsv('submission_b.csv', buildSubmissionBCsv(effectiveTaskB))}
+                data-cursor="CSV"
+                className="group flex items-center justify-between sm:justify-start gap-2.5 px-4 py-2.5 rounded-xl bg-[#07080A]/80 border border-[#F4F3EE]/10 hover:border-[#00F0FF]/60 font-mono-tech text-xs text-[#F4F3EE] hover:text-white transition-all cursor-pointer shadow-sm"
+              >
+                <span>submission_b.csv</span>
+                <Download className="w-3.5 h-3.5 text-[#00F0FF] transition-transform group-hover:translate-y-0.5" />
+              </button>
+
+              <button
+                onClick={() => downloadCsv('submission_c.csv', buildSubmissionCCsv(effectiveTaskB))}
+                data-cursor="CSV"
+                className="group flex items-center justify-between sm:justify-start gap-2.5 px-5 py-2.5 rounded-xl bg-[#E8FF3B] text-[#07080A] font-mono-tech text-xs font-bold hover:bg-[#f2ff75] shadow-[0_0_20px_rgba(232,255,59,0.25)] transition-all cursor-pointer"
+              >
+                <span>submission_c.csv</span>
+                <Download className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5" />
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* Task B: Demand Forecast & Capacity Envelope */}
-        <section className="reveal-panel">
+        {/* Demand Forecast & Capacity Envelope */}
+        <section className="reveal-panel space-y-3">
+          <h2 className="font-display text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white">
+            DEMAND VS STATION CAPACITY
+          </h2>
           <DemandForecastChart
             hourly={replaySummary.hourly}
             supply={stationSupply}
@@ -316,8 +328,11 @@ export function App() {
           />
         </section>
 
-        {/* Task C: 24-Hour Shedding Plan & Replay Rules */}
-        <section className="reveal-panel">
+        {/* Shedding Plan & Replay Rules */}
+        <section className="reveal-panel space-y-3">
+          <h2 className="font-display text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white">
+            Feeder Dispatch Matrix <span className="text-[#8B8F99] text-lg font-normal tracking-normal lowercase">(click cell to simulate override)</span>
+          </h2>
           <SheddingPlanGrid
             feeders={stationFeeders}
             rows={stationTaskB}

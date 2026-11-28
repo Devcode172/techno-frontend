@@ -38,7 +38,7 @@ export function SheddingPlanGrid({
               Reset to Model Plan
             </button>
           )}
-          <div className="px-4 py-2 rounded-xl bg-[#07080A] border border-[#E8FF3B]/30 font-mono-tech shadow-sm">
+          <div className="badge-neon-black px-4 py-2 rounded-xl border border-[#E8FF3B]/40 font-mono-tech shadow-sm">
             <span className="text-[10px] text-[#8B8F99] block">TOTAL REPLAY COST</span>
             <span className="text-lg font-bold text-[#E8FF3B]">{replay.total_cost.toFixed(1)}</span>
           </div>
@@ -63,7 +63,7 @@ export function SheddingPlanGrid({
         </div>
         <div className="p-3 rounded-xl bg-[#14171D] border border-[#F4F3EE]/8">
           <div className="text-[10px] text-[#8B8F99]">R3: PICK-UP EVENTS</div>
-          <div className="inline-block px-2 py-0.5 mt-0.5 rounded bg-[#07080A] text-base font-bold text-[#00F0FF] border border-[#00F0FF]/30">
+          <div className="badge-neon-black inline-block px-2 py-0.5 mt-0.5 rounded text-base font-bold text-[#00F0FF] border border-[#00F0FF]/30">
             {replay.pickup_hours_count}
           </div>
         </div>

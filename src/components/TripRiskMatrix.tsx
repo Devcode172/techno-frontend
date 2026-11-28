@@ -22,7 +22,7 @@ export function TripRiskMatrix({ feeders, rows, cutoff, onCutoffChange }: TripRi
     <div className="rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] p-5 md:p-6 shadow-sm">
       <div className="flex flex-wrap items-center justify-end gap-4 mb-5">
         {/* Live Threshold Tuner */}
-        <div className="flex items-center gap-4 px-4 py-2.5 rounded-xl bg-[#07080A] border border-[#F4F3EE]/15 shadow-sm">
+        <div className="badge-neon-black flex items-center gap-4 px-4 py-2.5 rounded-xl border border-[#F4F3EE]/15 shadow-sm">
           <div>
             <div className="font-mono-tech text-[10px] text-[#8B8F99] uppercase">CUT-OFF THRESHOLD</div>
             <div className="font-mono-tech text-sm font-bold text-[#E8FF3B]">
@@ -65,7 +65,7 @@ export function TripRiskMatrix({ feeders, rows, cutoff, onCutoffChange }: TripRi
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-[#F4F3EE]">{f.feeder_id}</span>
                       {f.critical === 1 && (
-                        <span className="px-1.5 py-0.5 rounded bg-[#07080A] text-[#00F0FF] border border-[#00F0FF]/40 text-[9px] font-bold uppercase">
+                        <span className="badge-neon-black px-1.5 py-0.5 rounded text-[#00F0FF] border border-[#00F0FF]/40 text-[9px] font-bold uppercase">
                           CRIT
                         </span>
                       )}

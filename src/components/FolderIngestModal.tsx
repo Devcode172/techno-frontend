@@ -62,9 +62,6 @@ export function FolderIngestModal({
           <X className="w-4 h-4" />
         </button>
 
-        <div className="font-mono-tech text-[11px] uppercase tracking-[0.25em] text-[#E8FF3B] mb-2">
-          MODEL INFERENCE PIPELINE
-        </div>
         <h2 className="font-display text-2xl md:text-3xl font-bold uppercase tracking-tight mb-2">
           Ingest Test Window Folder
         </h2>

@@ -20,16 +20,7 @@ export function TripRiskMatrix({ feeders, rows, cutoff, onCutoffChange }: TripRi
 
   return (
     <div className="rounded-2xl bg-[#0E1014] border border-[#F4F3EE]/12 p-5 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-        <div>
-          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF3B30]">
-            TRIP RISK TELEMETRY // 6-HOUR BLOCK TRIP RISK CLASSIFICATION
-          </div>
-          <h3 className="font-display text-xl md:text-2xl font-bold uppercase">
-            Unplanned Trip Probability Matrix
-          </h3>
-        </div>
-
+      <div className="flex flex-wrap items-center justify-end gap-4 mb-5">
         {/* Live Threshold Tuner */}
         <div className="flex items-center gap-4 px-4 py-2.5 rounded-xl bg-[#14171D] border border-[#F4F3EE]/12">
           <div>
@@ -104,19 +95,19 @@ export function TripRiskMatrix({ feeders, rows, cutoff, onCutoffChange }: TripRi
                     return (
                       <td key={b} className="py-2.5 px-2 text-center">
                         <div
-                          className={`inline-flex flex-col items-center justify-center w-24 py-1.5 rounded-lg border transition-colors ${
+                          className={`inline-flex flex-col items-center justify-center w-24 py-1.5 rounded-lg border bg-transparent text-white transition-colors ${
                             flagged
-                              ? 'bg-[#FF3B30]/20 border-[#FF3B30]/60 text-[#FF3B30]'
+                              ? 'border-[#FF3B30]/50'
                               : prob >= cutoff * 0.75
-                                ? 'bg-[#E8FF3B]/10 border-[#E8FF3B]/30 text-[#E8FF3B]'
-                                : 'bg-[#14171D] border-[#F4F3EE]/8 text-[#8B8F99]'
+                                ? 'border-[#E8FF3B]/45'
+                                : 'border-[#8B8F99]/25'
                           }`}
                         >
-                          <span className="font-bold">{(prob * 100).toFixed(1)}%</span>
-                          <span className="text-[9px] uppercase tracking-wider flex items-center gap-1">
+                          <span className="font-bold text-white">{(prob * 100).toFixed(1)}%</span>
+                          <span className="text-[9px] uppercase tracking-wider flex items-center gap-1 text-white/90">
                             {flagged ? (
                               <>
-                                <ShieldAlert className="w-2.5 h-2.5" /> TRIP=1
+                                <ShieldAlert className="w-2.5 h-2.5 text-[#FF3B30]" /> TRIP=1
                               </>
                             ) : (
                               'TRIP=0'

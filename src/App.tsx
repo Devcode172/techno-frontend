@@ -43,6 +43,7 @@ export function App() {
   const [contractOpen, setContractOpen] = useState(false)
   const [backendOnline, setBackendOnline] = useState(false)
   const [preloaderDone, setPreloaderDone] = useState(false)
+  const [navScrolled, setNavScrolled] = useState(false)
 
   const consoleRef = useRef<HTMLElement>(null)
 
@@ -57,6 +58,11 @@ export function App() {
     const tick = (time: number) => lenis.raf(time * 1000)
     gsap.ticker.add(tick)
     gsap.ticker.lagSmoothing(0)
+
+    // Listen to scroll to toggle navbar background past hero section
+    lenis.on('scroll', (e: { scroll: number }) => {
+      setNavScrolled(e.scroll > 260)
+    })
 
     return () => {
       gsap.ticker.remove(tick)
@@ -173,9 +179,15 @@ export function App() {
       <CustomCursor />
       <PageTransitionCurtain active={curtainActive} label={curtainLabel} />
 
-      {/* Clean Transparent Navbar without background or border */}
-      <header className="fixed top-4 inset-x-0 z-50 px-4 md:px-10 pointer-events-none">
-        <div className="max-w-[1440px] mx-auto h-16 px-2 md:px-4 flex items-center justify-between pointer-events-auto">
+      {/* Floating Glassmorphic Editorial Navbar with Scroll Transition */}
+      <header className="fixed top-4 inset-x-0 z-50 px-4 md:px-10 pointer-events-none transition-all duration-300">
+        <div
+          className={`max-w-[1440px] mx-auto h-16 px-4 md:px-6 rounded-full flex items-center justify-between pointer-events-auto transition-all duration-300 ${
+            navScrolled
+              ? 'bg-[#0E1014]/90 backdrop-blur-2xl border border-[#F4F3EE]/10 shadow-[0_12px_40px_rgba(0,0,0,0.6)]'
+              : 'bg-transparent border-transparent'
+          }`}
+        >
           {/* White Transmission Pylon Logo Only */}
           <a href="#" className="flex items-center group" data-cursor="HOME" aria-label="FEEDER-24 Home">
             <PylonLogo className="w-10 h-10 text-white transition-transform duration-300 group-hover:scale-110" />
@@ -343,8 +355,11 @@ export function App() {
           />
         </section>
 
-        {/* Task A: 6-Hour Block Trip Risk Matrix */}
-        <section className="reveal-panel">
+        {/* 6-Hour Block Trip Risk Matrix */}
+        <section className="reveal-panel space-y-3">
+          <h2 className="font-display text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white">
+            Unplanned Trip Probability Matrix
+          </h2>
           <TripRiskMatrix
             feeders={stationFeeders}
             rows={stationTaskA}
@@ -354,9 +369,45 @@ export function App() {
         </section>
       </main>
 
-      <footer className="border-t border-[#F4F3EE]/10 px-5 md:px-10 py-8 font-mono-tech text-xs text-[#8B8F99] flex flex-wrap items-center justify-between gap-4">
-        <span>FEEDER-24 // LAHORE DISTRIBUTION COMPANY (LDC) DISPATCH MVP</span>
-        <span>RUN ID: {data.run_id} · ALL TIMES PKT (UTC+5)</span>
+      {/* Editorial Control Room Footer */}
+      <footer className="relative border-t border-[#F4F3EE]/10 bg-[#07080A]/90 backdrop-blur-xl mt-20 overflow-hidden">
+        {/* Subtle accent light along top */}
+        <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#E8FF3B]/40 to-transparent" />
+
+        <div className="max-w-[1440px] mx-auto px-6 md:px-10 py-12 md:py-16">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-10 border-b border-[#F4F3EE]/8">
+            {/* Brand */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <PylonLogo className="w-8 h-8 text-white" />
+                <span className="font-display font-extrabold text-lg uppercase tracking-tight text-white">
+                  FEEDER<span className="text-[#E8FF3B]">-24</span>
+                </span>
+              </div>
+              <p className="text-sm text-[#8B8F99] max-w-lg leading-relaxed">
+                Autonomous 11 kV grid dispatch and telemetry system built for Lahore Distribution Company (LDC).
+                Predictive load forecasting, trip risk scoring, and rule-constrained shedding optimizer.
+              </p>
+            </div>
+
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#14171D] border border-[#F4F3EE]/12 font-mono-tech text-xs text-[#8B8F99] hover:text-white transition-colors cursor-pointer"
+              >
+                <span>BACK TO TOP</span>
+                <span>↑</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom copyright bar */}
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono-tech text-xs text-[#8B8F99]">
+            <div>© 2026 LAHORE DISTRIBUTION COMPANY · ALL RIGHTS RESERVED</div>
+            <div>FEEDER-24 DISPATCH ENGINE</div>
+          </div>
+        </div>
       </footer>
 
       <FolderIngestModal

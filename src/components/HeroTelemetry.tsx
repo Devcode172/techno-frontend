@@ -109,16 +109,20 @@ export function HeroTelemetry({ theme = 'dark', onJumpToConsole, onOpenIngest }:
           </span>
         </h1>
 
-        <p className={`hero-fade max-w-xl text-base sm:text-lg leading-relaxed ${
-          theme === 'light' ? 'text-slate-700 drop-shadow-none' : 'text-[#F4F3EE]/75 drop-shadow-[0_1px_12px_rgba(7,8,10,0.85)]'
-        }`}>
-          Evening control-room engine for Lahore Distribution Company. Runs trained ML models on{' '}
-          <code className={`font-mono-tech text-sm px-1.5 py-0.5 rounded ${
-            theme === 'light' ? 'text-slate-900 bg-white/80 border border-slate-300' : 'text-[#F4F3EE] bg-[#14171D]/80'
-          }`}>data/test</code>{' '}
-          windows to forecast hourly feeder demand, score 6-hour trip risk, and synthesize minimum-cost load-shedding
-          schedules.
-        </p>
+        <div className="hero-fade max-w-xl">
+          <p className={`text-base sm:text-lg leading-relaxed ${
+            theme === 'light'
+              ? 'p-4 sm:p-5 rounded-2xl backdrop-blur-xs border bg-white/35 border-slate-200/40 text-slate-800 shadow-sm'
+              : 'text-[#F4F3EE]/85 drop-shadow-[0_1px_12px_rgba(7,8,10,0.85)]'
+          }`}>
+            Evening control-room engine for Lahore Distribution Company. Runs trained ML models on{' '}
+            <code className={`font-mono-tech text-sm px-1.5 py-0.5 rounded ${
+              theme === 'light' ? 'text-slate-900 bg-white/80 border border-slate-300' : 'text-[#E8FF3B] bg-[#14171D]/80 border border-[#E8FF3B]/30'
+            }`}>data/test</code>{' '}
+            windows to forecast hourly feeder demand, score 6-hour trip risk, and synthesize minimum-cost load-shedding
+            schedules.
+          </p>
+        </div>
 
         <div className="hero-fade flex flex-wrap items-center gap-4 pt-2">
           <MagneticButton

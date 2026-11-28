@@ -54,7 +54,7 @@ export function DemandForecastChart({ hourly, supply, station, targetDate }: Dem
   const activeWeather = hoverHour !== null ? supply.find((s) => s.hour === hoverHour) : null
 
   return (
-    <div className="rounded-2xl bg-[#0E1014] border border-[#F4F3EE]/12 p-5 md:p-6">
+    <div className="rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] p-5 md:p-6 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
           <h3 className="font-display text-xl md:text-2xl font-bold uppercase">
@@ -62,10 +62,16 @@ export function DemandForecastChart({ hourly, supply, station, targetDate }: Dem
           </h3>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 font-mono-tech text-[11px]">
-          <span className="text-[#00F0FF]">AVAILABLE MW</span>
-          <span className="text-[#8B8F99]">UNSHED DEMAND</span>
-          <span className="text-[#E8FF3B]">SERVED + PICKUP</span>
+        <div className="flex flex-wrap items-center gap-3 font-mono-tech text-[11px]">
+          <span className="px-2.5 py-1 rounded-md bg-[#07080A] text-[#00F0FF] border border-[#00F0FF]/30 font-semibold shadow-sm">
+            AVAILABLE MW
+          </span>
+          <span className="px-2.5 py-1 rounded-md bg-[#07080A] text-[#8B8F99] border border-[#8B8F99]/30 font-semibold shadow-sm">
+            UNSHED DEMAND
+          </span>
+          <span className="px-2.5 py-1 rounded-md bg-[#07080A] text-[#E8FF3B] border border-[#E8FF3B]/30 font-semibold shadow-sm">
+            SERVED + PICKUP
+          </span>
         </div>
       </div>
 
@@ -164,7 +170,7 @@ export function DemandForecastChart({ hourly, supply, station, targetDate }: Dem
         </div>
         <div>
           <span className="text-[#8B8F99] block text-[10px]">AVAILABLE</span>
-          <span className="text-[#00F0FF] font-semibold">
+          <span className="inline-block px-2 py-0.5 mt-0.5 rounded bg-[#07080A] text-[#00F0FF] font-semibold border border-[#00F0FF]/25">
             {active ? `${active.available_mw.toFixed(2)} MW` : '—'}
           </span>
         </div>
@@ -176,7 +182,7 @@ export function DemandForecastChart({ hourly, supply, station, targetDate }: Dem
         </div>
         <div>
           <span className="text-[#8B8F99] block text-[10px]">PICK-UP SURGE</span>
-          <span className="text-[#E8FF3B] font-semibold">
+          <span className="inline-block px-2 py-0.5 mt-0.5 rounded bg-[#07080A] text-[#E8FF3B] font-semibold border border-[#E8FF3B]/25">
             {active ? `+${active.pickup_extra_mw.toFixed(2)} MW` : '—'}
           </span>
         </div>

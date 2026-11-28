@@ -24,7 +24,7 @@ export function SheddingPlanGrid({
   }
 
   return (
-    <div className="rounded-2xl bg-[#0E1014] border border-[#F4F3EE]/12 p-5 md:p-6 space-y-6">
+    <div className="rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] p-5 md:p-6 space-y-6 shadow-sm">
       {/* Header & Cost Summary */}
       <div className="flex flex-wrap items-center justify-end gap-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -38,7 +38,7 @@ export function SheddingPlanGrid({
               Reset to Model Plan
             </button>
           )}
-          <div className="px-4 py-2 rounded-xl bg-[#14171D] border border-[#F4F3EE]/15 font-mono-tech">
+          <div className="px-4 py-2 rounded-xl bg-[#07080A] border border-[#E8FF3B]/30 font-mono-tech shadow-sm">
             <span className="text-[10px] text-[#8B8F99] block">TOTAL REPLAY COST</span>
             <span className="text-lg font-bold text-[#E8FF3B]">{replay.total_cost.toFixed(1)}</span>
           </div>
@@ -63,7 +63,9 @@ export function SheddingPlanGrid({
         </div>
         <div className="p-3 rounded-xl bg-[#14171D] border border-[#F4F3EE]/8">
           <div className="text-[10px] text-[#8B8F99]">R3: PICK-UP EVENTS</div>
-          <div className="text-base font-bold text-[#00F0FF] mt-0.5">{replay.pickup_hours_count}</div>
+          <div className="inline-block px-2 py-0.5 mt-0.5 rounded bg-[#07080A] text-base font-bold text-[#00F0FF] border border-[#00F0FF]/30">
+            {replay.pickup_hours_count}
+          </div>
         </div>
         <div className="p-3 rounded-xl bg-[#14171D] border border-[#F4F3EE]/8">
           <div className="text-[10px] text-[#8B8F99]">R4: CRITICAL PENALTY</div>
@@ -148,18 +150,18 @@ export function SheddingPlanGrid({
                         f.critical === 1 ? 'CRITICAL LOCKED' : isShed ? 'SHED (1)' : 'ON (0)'
                       }`}
                       data-cursor={f.critical === 1 ? 'LOCK' : 'TOGGLE'}
-                      className={`h-8 rounded text-[9px] font-mono-tech flex items-center justify-center transition-all ${
+                      className={`matrix-cell-btn h-8 rounded text-[9px] font-mono-tech flex items-center justify-center transition-all ${
                         f.critical === 1
                           ? isOverload
-                            ? 'bg-[#FF3B30]/35 border border-[#FF3B30] text-[#FF3B30] cursor-not-allowed'
-                            : 'bg-[#00F0FF]/12 border border-[#00F0FF]/30 text-[#00F0FF] cursor-not-allowed'
+                            ? 'bg-[#FF3B30]/35 border border-[#FF3B30] text-black dark:text-[#FF3B30] cursor-not-allowed'
+                            : 'bg-[#00F0FF]/12 border border-[#00F0FF]/30 text-black dark:text-[#00F0FF] cursor-not-allowed'
                           : isShed
-                            ? 'bg-[#FF3B30]/80 text-[#F4F3EE] font-bold hover:bg-[#FF3B30] cursor-pointer'
+                            ? 'bg-[#FF3B30]/80 text-black dark:text-[#F4F3EE] font-bold hover:bg-[#FF3B30] cursor-pointer'
                             : isOverload
-                              ? 'bg-[#FF3B30]/25 border border-[#FF3B30]/60 text-[#FF3B30] cursor-pointer'
+                              ? 'bg-[#FF3B30]/25 border border-[#FF3B30]/60 text-black dark:text-[#FF3B30] cursor-pointer'
                               : isPickup
-                                ? 'bg-[#E8FF3B]/20 border border-[#E8FF3B]/50 text-[#E8FF3B] cursor-pointer'
-                                : 'bg-[#14171D] border border-[#F4F3EE]/8 text-[#8B8F99] hover:border-[#F4F3EE]/30 cursor-pointer'
+                                ? 'bg-[#E8FF3B]/20 border border-[#E8FF3B]/50 text-black dark:text-[#E8FF3B] cursor-pointer'
+                                : 'bg-[#14171D] border border-[#F4F3EE]/8 text-black dark:text-[#8B8F99] hover:border-[#F4F3EE]/30 cursor-pointer'
                       }`}
                     >
                       {f.critical === 1 ? 'CR' : isShed ? 'OFF' : isPickup ? 'PK' : '·'}

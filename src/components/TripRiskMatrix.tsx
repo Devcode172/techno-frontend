@@ -19,10 +19,10 @@ export function TripRiskMatrix({ feeders, rows, cutoff, onCutoffChange }: TripRi
   const flaggedCount = rows.filter((r) => r.trip_prob >= cutoff).length
 
   return (
-    <div className="rounded-2xl bg-[#0E1014] border border-[#F4F3EE]/12 p-5 md:p-6">
+    <div className="rounded-2xl bg-[var(--theme-bg-card)] border border-[var(--theme-border)] p-5 md:p-6 shadow-sm">
       <div className="flex flex-wrap items-center justify-end gap-4 mb-5">
         {/* Live Threshold Tuner */}
-        <div className="flex items-center gap-4 px-4 py-2.5 rounded-xl bg-[#14171D] border border-[#F4F3EE]/12">
+        <div className="flex items-center gap-4 px-4 py-2.5 rounded-xl bg-[#07080A] border border-[#F4F3EE]/15 shadow-sm">
           <div>
             <div className="font-mono-tech text-[10px] text-[#8B8F99] uppercase">CUT-OFF THRESHOLD</div>
             <div className="font-mono-tech text-sm font-bold text-[#E8FF3B]">
@@ -60,12 +60,12 @@ export function TripRiskMatrix({ feeders, rows, cutoff, onCutoffChange }: TripRi
               const b0 = rowLookup.get(`${f.feeder_id}-0`)
               const complaints = b0?.complaints_24h ?? 0
               return (
-                <tr key={f.feeder_id} className="hover:bg-[#14171D]/60 transition-colors">
+                <tr key={f.feeder_id}>
                   <td className="py-3 pr-4">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-[#F4F3EE]">{f.feeder_id}</span>
                       {f.critical === 1 && (
-                        <span className="px-1.5 py-0.5 rounded bg-[#00F0FF]/15 text-[#00F0FF] text-[9px] uppercase">
+                        <span className="px-1.5 py-0.5 rounded bg-[#07080A] text-[#00F0FF] border border-[#00F0FF]/40 text-[9px] font-bold uppercase">
                           CRIT
                         </span>
                       )}
@@ -95,16 +95,16 @@ export function TripRiskMatrix({ feeders, rows, cutoff, onCutoffChange }: TripRi
                     return (
                       <td key={b} className="py-2.5 px-2 text-center">
                         <div
-                          className={`inline-flex flex-col items-center justify-center w-24 py-1.5 rounded-lg border bg-transparent text-white transition-colors ${
+                          className={`inline-flex flex-col items-center justify-center w-24 py-1.5 rounded-lg border bg-transparent transition-colors ${
                             flagged
-                              ? 'border-[#FF3B30]/50'
+                              ? 'border-[#FF3B30] shadow-[0_0_8px_rgba(255,59,48,0.2)]'
                               : prob >= cutoff * 0.75
-                                ? 'border-[#E8FF3B]/45'
-                                : 'border-[#8B8F99]/25'
+                                ? 'border-[#EAB308] dark:border-[#E8FF3B] shadow-[0_0_8px_rgba(234,179,8,0.2)]'
+                                : 'border-slate-400/60 dark:border-slate-500/50'
                           }`}
                         >
-                          <span className="font-bold text-white">{(prob * 100).toFixed(1)}%</span>
-                          <span className="text-[9px] uppercase tracking-wider flex items-center gap-1 text-white/90">
+                          <span className="font-bold text-[var(--theme-text-primary)]">{(prob * 100).toFixed(1)}%</span>
+                          <span className="text-[9px] uppercase tracking-wider flex items-center gap-1 text-[var(--theme-text-secondary)]">
                             {flagged ? (
                               <>
                                 <ShieldAlert className="w-2.5 h-2.5 text-[#FF3B30]" /> TRIP=1

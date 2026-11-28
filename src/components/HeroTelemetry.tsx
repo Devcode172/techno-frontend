@@ -20,23 +20,63 @@ export function HeroTelemetry({ theme = 'dark', onJumpToConsole, onOpenIngest }:
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Initial staggered kinetic reveal
-      gsap.from('.hero-reveal', {
-        yPercent: 115,
+      // Award-winning editorial text reveal timeline
+      const introTl = gsap.timeline({ delay: 0.15 })
+
+      // 1. High-impact kinetic word reveal with 3D rotation, blur, and scale
+      introTl.from('.hero-word-reveal', {
+        yPercent: 140,
+        rotateX: -45,
+        scale: 0.88,
         opacity: 0,
-        duration: 1.0,
-        stagger: 0.08,
+        filter: 'blur(10px)',
+        duration: 1.25,
+        stagger: 0.15,
         ease: 'power4.out',
-        delay: 0.1,
+        transformOrigin: '50% 100%',
       })
 
-      gsap.from('.hero-fade', {
-        y: 26,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.09,
-        ease: 'power3.out',
-        delay: 0.35,
+      // 2. Smooth reveal of the description text
+      introTl.from(
+        '.hero-desc-reveal',
+        {
+          y: 35,
+          opacity: 0,
+          duration: 0.9,
+          ease: 'power3.out',
+        },
+        '-=0.6',
+      )
+
+      // 3. Elastic entry of CTA buttons
+      introTl.from(
+        '.hero-btn-reveal',
+        {
+          scale: 0.88,
+          y: 28,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: 'back.out(1.8)',
+        },
+        '-=0.55',
+      )
+
+      // Ambient breathing float on the primary CTA
+      gsap.to('.hero-primary-btn', {
+        y: -4,
+        duration: 2.2,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      })
+
+      // Continuous subtle electric shimmer glow across the headline
+      gsap.to('.hero-title-shimmer', {
+        backgroundPosition: '200% center',
+        duration: 4,
+        repeat: -1,
+        ease: 'linear',
       })
 
       // ScrollTrigger: scale & fade hero title as user scrolls into control room
@@ -84,32 +124,32 @@ export function HeroTelemetry({ theme = 'dark', onJumpToConsole, onOpenIngest }:
       <div className="pointer-events-none absolute bottom-0 left-[-8%] z-0 w-[420px] h-[420px] rounded-full bg-[#00F0FF]/10 blur-[120px]" />
 
       {/* Main Editorial Hero */}
-      <div className="relative z-10 max-w-4xl my-auto py-12 space-y-6">
+      <div className="relative z-10 max-w-4xl my-auto py-12 space-y-7">
         <h1
           ref={titleRef}
           className={`font-display text-5xl sm:text-7xl xl:text-[5.8rem] font-extrabold leading-[0.94] uppercase ${
             theme === 'light' ? 'text-slate-900 drop-shadow-sm' : 'text-[#F4F3EE]/85 drop-shadow-[0_2px_18px_rgba(7,8,10,0.65)]'
           }`}
         >
-          <span className="char-mask block">
-            <span className="hero-reveal inline-block">FEEDER</span>
-            <span className={`hero-reveal inline-block ml-3 ${theme === 'light' ? 'text-emerald-700' : 'text-[#E8FF3B]/90'}`}>-24</span>
+          <span className="char-mask block overflow-hidden">
+            <span className="hero-word-reveal inline-block">FEEDER</span>
+            <span className={`hero-word-reveal inline-block ml-3 ${theme === 'light' ? 'text-emerald-700' : 'text-[#E8FF3B]/90'}`}>-24</span>
           </span>
-          <span className="char-mask block">
-            <span className={`hero-reveal inline-block ${theme === 'light' ? 'text-slate-800' : 'text-[#F4F3EE]/75'}`}>AUTONOMOUS</span>
+          <span className="char-mask block overflow-hidden">
+            <span className={`hero-word-reveal inline-block ${theme === 'light' ? 'text-slate-800' : 'text-[#F4F3EE]/75'}`}>AUTONOMOUS</span>
           </span>
-          <span className="char-mask block">
-            <span className={`hero-reveal inline-block text-transparent bg-clip-text ${
+          <span className="char-mask block overflow-hidden">
+            <span className={`hero-word-reveal inline-block hero-title-shimmer bg-clip-text text-transparent bg-[length:200%_auto] ${
               theme === 'light'
-                ? 'bg-gradient-to-r from-sky-600 via-slate-900 to-emerald-700'
-                : 'bg-gradient-to-r from-[#00F0FF]/90 via-[#F4F3EE]/80 to-[#E8FF3B]/90'
+                ? 'bg-gradient-to-r from-sky-600 via-emerald-600 to-sky-600'
+                : 'bg-gradient-to-r from-[#00F0FF] via-[#E8FF3B] to-[#00F0FF]'
             }`}>
               GRID DISPATCH
             </span>
           </span>
         </h1>
 
-        <div className="hero-fade max-w-xl">
+        <div className="hero-desc-reveal max-w-xl">
           <p className={`text-base sm:text-lg leading-relaxed ${
             theme === 'light'
               ? 'p-4 sm:p-5 rounded-2xl backdrop-blur-xs border bg-white/35 border-slate-200/40 text-slate-800 shadow-sm'
@@ -124,33 +164,37 @@ export function HeroTelemetry({ theme = 'dark', onJumpToConsole, onOpenIngest }:
           </p>
         </div>
 
-        <div className="hero-fade flex flex-wrap items-center gap-4 pt-2">
-          <MagneticButton
-            onClick={onOpenIngest}
-            cursorLabel="LOAD"
-            className={`group relative inline-flex items-center gap-3 px-7 py-4 font-semibold text-sm uppercase tracking-wider rounded-full transition-colors cursor-pointer ${
-              theme === 'light'
-                ? 'bg-slate-900 text-white hover:bg-slate-800 shadow-lg'
-                : 'bg-[#E8FF3B] text-[#07080A] hover:bg-[#f2ff75]'
-            }`}
-          >
-            <Zap className="w-4 h-4 fill-current" />
-            <span>Load Test Folder &amp; Run Models</span>
-            <ArrowDownRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-          </MagneticButton>
+        <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="hero-btn-reveal hero-primary-btn">
+            <MagneticButton
+              onClick={onOpenIngest}
+              cursorLabel="LOAD"
+              className={`group relative inline-flex items-center gap-3 px-7 py-4 font-semibold text-sm uppercase tracking-wider rounded-full transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95 ${
+                theme === 'light'
+                  ? 'bg-slate-900 text-white hover:bg-slate-800 shadow-xl hover:shadow-2xl'
+                  : 'bg-[#E8FF3B] text-[#07080A] hover:bg-[#f2ff75] shadow-[0_0_25px_rgba(232,255,59,0.35)] hover:shadow-[0_0_35px_rgba(232,255,59,0.55)]'
+              }`}
+            >
+              <Zap className="w-4 h-4 fill-current transition-transform duration-300 group-hover:rotate-12" />
+              <span>Load Test Folder &amp; Run Models</span>
+              <ArrowDownRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:translate-y-1" />
+            </MagneticButton>
+          </div>
 
-          <MagneticButton
-            onClick={onJumpToConsole}
-            cursorLabel="OPEN"
-            className={`inline-flex items-center gap-3 px-6 py-4 font-mono-tech text-xs uppercase tracking-widest rounded-full transition-colors cursor-pointer ${
-              theme === 'light'
-                ? 'bg-white/90 text-slate-800 border border-slate-300 hover:border-slate-500 shadow-sm'
-                : 'bg-[#14171D]/85 backdrop-blur-md text-[#F4F3EE] border border-[#F4F3EE]/15 hover:border-[#00F0FF]/60'
-            }`}
-          >
-            <Activity className={`w-4 h-4 ${theme === 'light' ? 'text-sky-600' : 'text-[#00F0FF]'}`} />
-            <span>Inspect Control Room</span>
-          </MagneticButton>
+          <div className="hero-btn-reveal">
+            <MagneticButton
+              onClick={onJumpToConsole}
+              cursorLabel="OPEN"
+              className={`group inline-flex items-center gap-3 px-6 py-4 font-mono-tech text-xs uppercase tracking-widest rounded-full transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95 ${
+                theme === 'light'
+                  ? 'bg-white/90 text-slate-800 border border-slate-300 hover:border-slate-500 shadow-sm hover:shadow-md'
+                  : 'bg-[#14171D]/85 backdrop-blur-md text-[#F4F3EE] border border-[#F4F3EE]/15 hover:border-[#00F0FF]/60 hover:text-white'
+              }`}
+            >
+              <Activity className={`w-4 h-4 transition-transform duration-300 group-hover:scale-110 ${theme === 'light' ? 'text-sky-600' : 'text-[#00F0FF]'}`} />
+              <span>Inspect Control Room</span>
+            </MagneticButton>
+          </div>
         </div>
       </div>
 

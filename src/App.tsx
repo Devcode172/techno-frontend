@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Download, FolderUp, Server, SlidersHorizontal } from 'lucide-react'
 import { Preloader } from './components/Preloader'
 import { CustomCursor } from './components/CustomCursor'
+import { PylonLogo } from './components/PylonLogo'
 import { PageTransitionCurtain } from './components/PageTransitionCurtain'
 import { HeroTelemetry } from './components/HeroTelemetry'
 import { DemandForecastChart } from './components/DemandForecastChart'
@@ -172,40 +173,64 @@ export function App() {
       <CustomCursor />
       <PageTransitionCurtain active={curtainActive} label={curtainLabel} />
 
-      {/* Top Sticky Control Header */}
-      <header className="fixed top-0 inset-x-0 z-50 h-16 px-5 md:px-10 bg-[#07080A]/80 backdrop-blur-xl border-b border-[#F4F3EE]/10 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-2.5 h-2.5 rounded-sm bg-[#E8FF3B] rotate-45" />
-          <span className="font-display font-bold tracking-tight text-sm md:text-base uppercase">
-            FEEDER-24 <span className="text-[#8B8F99] font-normal hidden sm:inline">// LDC CONTROL</span>
-          </span>
-        </div>
+      {/* Clean Transparent Navbar without background or border */}
+      <header className="fixed top-4 inset-x-0 z-50 px-4 md:px-10 pointer-events-none">
+        <div className="max-w-[1440px] mx-auto h-16 px-2 md:px-4 flex items-center justify-between pointer-events-auto">
+          {/* White Transmission Pylon Logo Only */}
+          <a href="#" className="flex items-center group" data-cursor="HOME" aria-label="FEEDER-24 Home">
+            <PylonLogo className="w-10 h-10 text-white transition-transform duration-300 group-hover:scale-110" />
+          </a>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => setContractOpen(true)}
-            data-cursor="API"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#14171D] border border-[#F4F3EE]/12 font-mono-tech text-[11px] text-[#8B8F99] hover:text-[#F4F3EE] cursor-pointer"
-          >
-            <Server className={`w-3.5 h-3.5 ${backendOnline ? 'text-[#10B981]' : 'text-[#E8FF3B]'}`} />
-            <span className="hidden sm:inline">{backendOnline ? 'API: LIVE' : 'API SPEC'}</span>
-          </button>
+          {/* Center Quick Section Links */}
+          <nav className="hidden md:flex items-center gap-8 font-mono-tech text-sm font-medium uppercase tracking-[0.16em] text-[#8B8F99]">
+            <button
+              type="button"
+              onClick={() => consoleRef.current?.scrollIntoView({ behavior: 'smooth' })}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Demand
+            </button>
+            <button
+              type="button"
+              onClick={() => consoleRef.current?.scrollIntoView({ behavior: 'smooth' })}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Shedding
+            </button>
+            <button
+              type="button"
+              onClick={() => consoleRef.current?.scrollIntoView({ behavior: 'smooth' })}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Trip Risk
+            </button>
+          </nav>
 
-          <MagneticButton
-            onClick={() => setIngestOpen(true)}
-            cursorLabel="TEST"
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E8FF3B] text-[#07080A] font-mono-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer"
-          >
-            <FolderUp className="w-3.5 h-3.5" />
-            <span>Load Test Folder</span>
-          </MagneticButton>
+          {/* Right Actions */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setContractOpen(true)}
+              data-cursor="API"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#14171D]/90 border border-[#F4F3EE]/12 font-mono-tech text-xs text-[#8B8F99] hover:text-white cursor-pointer transition-colors"
+            >
+              <Server className={`w-3.5 h-3.5 ${backendOnline ? 'text-[#10B981]' : 'text-[#E8FF3B]'}`} />
+              <span className="hidden sm:inline">{backendOnline ? 'API: LIVE' : 'API SPEC'}</span>
+            </button>
+
+            <MagneticButton
+              onClick={() => setIngestOpen(true)}
+              cursorLabel="TEST"
+              className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-[#E8FF3B] text-[#07080A] font-mono-tech text-xs font-bold uppercase tracking-wider hover:bg-[#f2ff75] cursor-pointer"
+            >
+              <FolderUp className="w-4 h-4" />
+              <span>Load Test Folder</span>
+            </MagneticButton>
+          </div>
         </div>
       </header>
 
       {/* Hero Section */}
       <HeroTelemetry
-        metrics={data.metrics}
-        mode={backendOnline ? 'live-backend' : data.mode}
         onOpenIngest={() => setIngestOpen(true)}
         onJumpToConsole={() => consoleRef.current?.scrollIntoView({ behavior: 'smooth' })}
       />

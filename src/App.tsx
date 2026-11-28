@@ -284,6 +284,7 @@ export function App() {
       {/* Hero Section */}
       <HeroTelemetry
         theme={theme}
+        startAnimation={preloaderDone}
         onOpenIngest={() => setIngestOpen(true)}
         onJumpToConsole={() => consoleRef.current?.scrollIntoView({ behavior: 'smooth' })}
       />

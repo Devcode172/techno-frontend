@@ -9,39 +9,61 @@ gsap.registerPlugin(ScrollTrigger)
 
 interface HeroTelemetryProps {
   theme?: 'dark' | 'light'
+  startAnimation?: boolean
   onJumpToConsole: () => void
   onOpenIngest: () => void
 }
 
-export function HeroTelemetry({ theme = 'dark', onJumpToConsole, onOpenIngest }: HeroTelemetryProps) {
+export function HeroTelemetry({ theme = 'dark', startAnimation = true, onJumpToConsole, onOpenIngest }: HeroTelemetryProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const tickerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (!startAnimation) return
+
     const ctx = gsap.context(() => {
       // Award-winning editorial text reveal timeline
       const introTl = gsap.timeline({ delay: 0.15 })
 
-      // 1. High-impact kinetic word reveal with 3D rotation, blur, and scale
-      introTl.from('.hero-word-reveal', {
-        yPercent: 140,
-        rotateX: -45,
-        scale: 0.88,
-        opacity: 0,
-        filter: 'blur(10px)',
-        duration: 1.25,
-        stagger: 0.15,
-        ease: 'power4.out',
-        transformOrigin: '50% 100%',
+      // Make hero elements visible right as timeline begins
+      introTl.set(['.hero-word-reveal', '.hero-desc-reveal', '.hero-btn-reveal'], {
+        visibility: 'visible',
       })
 
+      // 1. High-impact kinetic word reveal with 3D rotation, blur, and scale
+      introTl.fromTo(
+        '.hero-word-reveal',
+        {
+          yPercent: 140,
+          rotateX: -45,
+          scale: 0.88,
+          opacity: 0,
+          filter: 'blur(10px)',
+        },
+        {
+          yPercent: 0,
+          rotateX: 0,
+          scale: 1,
+          opacity: 1,
+          filter: 'blur(0px)',
+          duration: 1.25,
+          stagger: 0.15,
+          ease: 'power4.out',
+          transformOrigin: '50% 100%',
+        },
+      )
+
       // 2. Smooth reveal of the description text
-      introTl.from(
+      introTl.fromTo(
         '.hero-desc-reveal',
         {
           y: 35,
           opacity: 0,
+        },
+        {
+          y: 0,
+          opacity: 1,
           duration: 0.9,
           ease: 'power3.out',
         },
@@ -49,27 +71,23 @@ export function HeroTelemetry({ theme = 'dark', onJumpToConsole, onOpenIngest }:
       )
 
       // 3. Elastic entry of CTA buttons
-      introTl.from(
+      introTl.fromTo(
         '.hero-btn-reveal',
         {
           scale: 0.88,
           y: 28,
           opacity: 0,
+        },
+        {
+          scale: 1,
+          y: 0,
+          opacity: 1,
           duration: 0.85,
           stagger: 0.12,
           ease: 'back.out(1.8)',
         },
         '-=0.55',
       )
-
-      // Ambient breathing float on the primary CTA
-      gsap.to('.hero-primary-btn', {
-        y: -4,
-        duration: 2.2,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      })
 
       // Continuous subtle electric shimmer glow across the headline
       gsap.to('.hero-title-shimmer', {
@@ -109,7 +127,7 @@ export function HeroTelemetry({ theme = 'dark', onJumpToConsole, onOpenIngest }:
     }, sectionRef)
 
     return () => ctx.revert()
-  }, [])
+  }, [startAnimation])
 
   return (
     <section
@@ -117,7 +135,7 @@ export function HeroTelemetry({ theme = 'dark', onJumpToConsole, onOpenIngest }:
       className="relative min-h-[88vh] flex flex-col justify-between pt-24 pb-10 px-5 md:px-10 border-b border-[#F4F3EE]/10 overflow-hidden"
     >
       {/* Pure CSS + SVG + GSAP Animated Dusk Transmission Towers & Power Lines */}
-      <PowerGridBackdrop theme={theme} />
+      <PowerGridBackdrop theme={theme} startAnimation={startAnimation} />
 
       {/* Ambient radial voltage glow */}
       <div className="pointer-events-none absolute -top-32 right-[-10%] z-0 w-[540px] h-[540px] rounded-full bg-[#E8FF3B]/10 blur-[130px]" />
@@ -165,7 +183,7 @@ export function HeroTelemetry({ theme = 'dark', onJumpToConsole, onOpenIngest }:
         </div>
 
         <div className="flex flex-wrap items-center gap-4 pt-2">
-          <div className="hero-btn-reveal hero-primary-btn">
+          <div className="hero-btn-reveal">
             <MagneticButton
               onClick={onOpenIngest}
               cursorLabel="LOAD"

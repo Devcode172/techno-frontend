@@ -4,7 +4,7 @@ interface PylonLogoProps {
 
 export function PylonLogo({ className = 'w-8 h-8 text-[#F4F3EE]' }: PylonLogoProps) {
   return (
-    <svg viewBox="0 0 64 64" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 64 64" className={`pylon-svg ${className}`} fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M32 6L28 12H36L32 6Z" stroke="currentColor" strokeWidth="2.8" strokeLinejoin="round" />
       <path d="M28 12L20 56M36 12L44 56" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
       <path

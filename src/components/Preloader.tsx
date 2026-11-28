@@ -68,24 +68,26 @@ export function Preloader({ onComplete }: PreloaderProps) {
       <div
         ref={accentLayerRef}
         style={{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)' }}
-        className="fixed inset-0 z-[94] bg-[#E8FF3B] pointer-events-none"
+        className="fixed inset-0 z-[94] bg-[#000000] pointer-events-none"
       />
       <div
         ref={rootRef}
         style={{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)' }}
-        className="fixed inset-0 z-[95] bg-[#07080A] flex items-center justify-center select-none pointer-events-none"
+        className="preloader-screen fixed inset-0 z-[95] bg-[#ffffff] flex items-center justify-center select-none pointer-events-none"
       >
         <div
           ref={contentRef}
           className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10"
         >
-          {/* Logo in center */}
-          <PylonLogo className="w-16 h-16 sm:w-20 sm:h-20 text-white" />
+          {/* Logo in center (Black) */}
+          <div className="flex items-center justify-center">
+            <PylonLogo className="w-16 h-16 sm:w-20 sm:h-20 !text-black" />
+          </div>
 
-          {/* 1% to 100% counter in center */}
-          <div className="font-display text-6xl sm:text-8xl font-extrabold tracking-tighter text-[#F4F3EE] flex items-baseline">
+          {/* 1% to 100% counter in center (Black) */}
+          <div className="preloader-counter font-display text-6xl sm:text-8xl font-extrabold tracking-tighter text-black flex items-baseline">
             <span>{progress}</span>
-            <span className="text-[#E8FF3B] ml-1">%</span>
+            <span className="text-[#15803d] ml-1">%</span>
           </div>
         </div>
       </div>

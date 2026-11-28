@@ -139,6 +139,29 @@ html.light .shadow-2xl {
   box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08) !important;
 }
 
+/* Hide hero elements initially until preloader finishes to avoid flash of content */
+.hero-word-reveal,
+.hero-desc-reveal,
+.hero-btn-reveal {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Preloader screen styles */
+.preloader-screen,
+.preloader-screen * {
+  pointer-events: none;
+}
+.preloader-screen .pylon-svg,
+html.light .preloader-screen .pylon-svg {
+  color: #000000 !important;
+  stroke: #000000 !important;
+}
+.preloader-screen .preloader-counter,
+html.light .preloader-screen .preloader-counter {
+  color: #000000 !important;
+}
+
 /* Force black background for yellow and neon cyan badge elements in both themes */
 .badge-neon-black,
 html.light .badge-neon-black {

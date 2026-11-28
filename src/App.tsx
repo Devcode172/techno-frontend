@@ -44,7 +44,7 @@ export function App() {
   const [backendOnline, setBackendOnline] = useState(false)
   const [preloaderDone, setPreloaderDone] = useState(false)
   const [navScrolled, setNavScrolled] = useState(false)
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const [theme, setTheme] = useState<'dark' | 'light'>('light')
 
   useEffect(() => {
     const root = document.documentElement
